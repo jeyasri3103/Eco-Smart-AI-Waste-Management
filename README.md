@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Eco Smart AI Waste Management System
 
 A college mini project that classifies waste images with machine learning and gives eco-friendly disposal advice. Built with **Python Flask, SQLite, HTML, CSS, JavaScript and scikit-learn**.
@@ -226,3 +227,7 @@ Automated checks were run during development on all routes, forms and the classi
 - **No external CDN or API keys needed**
 
 Built as a college mini project for demonstration and learning.
+=======
+# Eco-Smart-AI-Waste-Management
+AI Based Waste Classification and Recycling System
+>>>>>>> 6f0d9ae91b5349da115dd36b388916fd81753cb6
