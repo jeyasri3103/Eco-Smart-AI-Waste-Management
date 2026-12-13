@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block page_title %}Classification History{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Your waste history</h1>
+        <p>{{ total }} classification{{ '' if total == 1 else 's' }} recorded{% if selected_class %} in {{ selected_class | capitalize }}{% endif %}.</p>
+    </div>
+    <a href="{{ url_for('classify') }}" class="btn btn-primary">＋ New classification</a>
+</div>
+
+<div class="filter-row">
+    <a href="{{ url_for('history') }}" class="filter-chip {% if not selected_class %}active{% endif %}">All</a>
+    {% for label in classes %}
+    <a href="{{ url_for('history', **{'class': label}) }}" class="filter-chip {% if selected_class == label %}active{% endif %}" style="--chip-color: {{ class_colors[label] }}">{{ class_icons[label] }} {{ label | capitalize }}</a>
+    {% endfor %}
+</div>
+
+<section class="card">
+    {% if predictions %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr><th>Image</th><th>Category</th><th>Confidence</th><th>Model</th><th>Date</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for item in predictions %}
+                <tr>
+                    <td>
+                        <div class="table-item">
+                            <img src="{{ url_for('uploaded_file', filename=item['image_filename']) }}" alt="Waste image" class="thumb">
+                            <span class="file-name">{{ item['original_name'] or 'upload.jpg' }}</span>
+                        </div>
+                    </td>
+                    <td><span class="badge" style="background: {{ class_colors[item['predicted_class']] }}">{{ class_icons[item['predicted_class']] }} {{ item['predicted_class'] | capitalize }}</span></td>
+                    <td><span class="confidence">{{ item['confidence'] }}%</span></td>
+                    <td>{% if item['is_demo'] %}<span class="badge badge-soft">Demo</span>{% else %}<span class="badge badge-soft green">Trained</span>{% endif %}</td>
+                    <td class="muted">{{ item['created_at'] | pretty_date }}</td>
+                    <td>
+                        <div class="row-actions">
+                            <a href="{{ url_for('result', prediction_id=item['id']) }}" class="btn btn-ghost btn-sm">View</a>
+                            <form method="post" action="{{ url_for('delete_prediction', prediction_id=item['id']) }}" onsubmit="return confirm('Delete this record and its image?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if pages > 1 %}
+    <nav class="pagination">
+        {% if page > 1 %}
+        <a class="page-btn" href="{{ url_for('history', page=page-1, **({'class': selected_class} if selected_class else {})) }}">← Previous</a>
+        {% endif %}
+        <span>Page {{ page }} of {{ pages }}</span>
+        {% if page < pages %}
+        <a class="page-btn" href="{{ url_for('history', page=page+1, **({'class': selected_class} if selected_class else {})) }}">Next →</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <span>📭</span>
+        <h3>No records found</h3>
+        <p>{% if selected_class %}You have no {{ selected_class }} classifications yet.{% else %}Upload a waste photo to start your history.{% endif %}</p>
+        <a href="{{ url_for('classify') }}" class="btn btn-primary">Classify waste</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

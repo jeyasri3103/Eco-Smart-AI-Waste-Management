@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block page_title %}Analytics{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Your waste analytics</h1>
+        <p>Understand your classification habits and recycling mix.</p>
+    </div>
+    <a href="{{ url_for('classify') }}" class="btn btn-primary">＋ Classify waste</a>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <span class="stat-icon green">📷</span>
+        <div><span class="stat-label">Total scans</span><strong class="stat-value">{{ total }}</strong></div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon blue">🎯</span>
+        <div><span class="stat-label">Average confidence</span><strong class="stat-value">{{ avg_confidence }}%</strong></div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon amber">⭐</span>
+        <div><span class="stat-label">Best confidence</span><strong class="stat-value">{{ best_confidence }}%</strong></div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon teal">🏆</span>
+        <div><span class="stat-label">Top category</span><strong class="stat-value small">{{ top_class | capitalize if top_class else '—' }}</strong></div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <div class="card-head"><div><h2>Category share</h2><p>Percentage of each waste type</p></div></div>
+        <div class="chart-wrap"><canvas id="categoryDonut" class="chart-canvas"></canvas></div>
+    </section>
+
+    <section class="card">
+        <div class="card-head"><div><h2>Scans by category</h2><p>Count of items in each class</p></div></div>
+        <div class="chart-wrap"><canvas id="categoryBars" class="chart-canvas"></canvas></div>
+    </section>
+</div>
+
+<section class="card">
+    <div class="card-head"><div><h2>Last 6 months</h2><p>Number of classifications each month</p></div></div>
+    <div class="chart-wrap chart-wide"><canvas id="monthlyTrend" class="chart-canvas"></canvas></div>
+</section>
+
+<section class="card">
+    <div class="card-head"><div><h2>Category details</h2><p>Count and share of your scans</p></div></div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Category</th><th>Items</th><th>Share</th><th>Disposal bin</th></tr></thead>
+            <tbody>
+                {% for label in classes %}
+                <tr>
+                    <td><span class="badge" style="background: {{ class_colors[label] }}">{{ class_icons[label] }} {{ label | capitalize }}</span></td>
+                    <td><strong>{{ counts[label] }}</strong></td>
+                    <td>{{ ((counts[label] / total * 100) | round(1)) if total else 0 }}%</td>
+                    <td class="muted">{{ suggestions[label]['bin'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const analyticsLabels = {{ classes | tojson }};
+    const analyticsValues = {{ counts.values() | list | tojson }};
+    const analyticsColors = {{ class_colors.values() | list | tojson }};
+    EcoCharts.donut('categoryDonut', analyticsLabels, analyticsValues, analyticsColors);
+    EcoCharts.bars('categoryBars', analyticsLabels, analyticsValues, analyticsColors);
+    EcoCharts.line('monthlyTrend', {{ trend_labels | tojson }}, {{ trend_values | tojson }}, '#2e7d32');
+</script>
+{% endblock %}

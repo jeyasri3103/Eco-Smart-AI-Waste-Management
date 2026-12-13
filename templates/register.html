@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+
+{% block public_content %}
+<section class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-head">
+            <span class="auth-mark">♻</span>
+            <h1>Create your account</h1>
+            <p>Start classifying waste and building greener habits.</p>
+        </div>
+        <form method="post" action="{{ url_for('register') }}" class="form" novalidate>
+            <label for="name">Full name</label>
+            <input type="text" id="name" name="name" placeholder="Your full name" required autocomplete="name" minlength="2">
+
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password">
+
+            <label for="confirm_password">Confirm password</label>
+            <input type="password" id="confirm_password" name="confirm_password" placeholder="Repeat your password" required minlength="6" autocomplete="new-password">
+
+            <button type="submit" class="btn btn-primary btn-block">Create account</button>
+        </form>
+        <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+        <p class="privacy-note">🔒 Passwords are stored as secure hashes, never as plain text.</p>
+    </div>
+</section>
+{% endblock %}

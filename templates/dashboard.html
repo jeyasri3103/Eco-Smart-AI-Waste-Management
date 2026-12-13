@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Hello, {{ current_user['name'].split()[0] }} 👋</h1>
+        <p>Here is a quick view of your waste classification activity.</p>
+    </div>
+    <a href="{{ url_for('classify') }}" class="btn btn-primary">＋ Classify new waste</a>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <span class="stat-icon green">📷</span>
+        <div><span class="stat-label">Total classifications</span><strong class="stat-value">{{ total }}</strong></div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon blue">🎯</span>
+        <div><span class="stat-label">Average confidence</span><strong class="stat-value">{{ avg_confidence }}%</strong></div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon amber">♻️</span>
+        <div><span class="stat-label">Recyclable items</span><strong class="stat-value">{{ recyclable }}</strong></div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon teal">🏆</span>
+        <div><span class="stat-label">Most common waste</span><strong class="stat-value small">{{ top_class | capitalize if top_class else '—' }}</strong></div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <div class="card-head">
+            <div><h2>Waste distribution</h2><p>Your classifications by category</p></div>
+            <a href="{{ url_for('analytics') }}" class="link-arrow">Analytics →</a>
+        </div>
+        <div class="chart-wrap">
+            <canvas id="dashboardDonut" class="chart-canvas"></canvas>
+        </div>
+    </section>
+
+    <section class="card tip-card">
+        <div class="card-head">
+            <div><h2>Eco tip of the day</h2><p>Small habits, big impact</p></div>
+            <span class="tip-emoji">🌍</span>
+        </div>
+        <p class="tip-text">Rinse bottles and containers before recycling. Clean material has a much higher chance of being recycled instead of going to landfill.</p>
+        <div class="tip-facts">
+            <div><strong>95%</strong><span>energy saved by recycling aluminium</span></div>
+            <div><strong>17</strong><span>trees saved per tonne of paper recycled</span></div>
+        </div>
+        <a href="{{ url_for('classify') }}" class="btn btn-outline btn-block">Scan an item now</a>
+    </section>
+</div>
+
+<section class="card">
+    <div class="card-head">
+        <div><h2>Recent classifications</h2><p>Your latest uploaded waste images</p></div>
+        <a href="{{ url_for('history') }}" class="link-arrow">View all →</a>
+    </div>
+
+    {% if recent %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr><th>Image</th><th>Category</th><th>Confidence</th><th>Date</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for item in recent %}
+                <tr>
+                    <td>
+                        <div class="table-item">
+                            <img src="{{ url_for('uploaded_file', filename=item['image_filename']) }}" alt="Waste image" class="thumb">
+                            <span class="file-name">{{ item['original_name'] or 'upload.jpg' }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge" style="background: {{ class_colors[item['predicted_class']] }}">{{ class_icons[item['predicted_class']] }} {{ item['predicted_class'] | capitalize }}</span>
+                    </td>
+                    <td><span class="confidence">{{ item['confidence'] }}%</span></td>
+                    <td class="muted">{{ item['created_at'] | pretty_date }}</td>
+                    <td><a class="btn btn-ghost btn-sm" href="{{ url_for('result', prediction_id=item['id']) }}">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <span>🗑️</span>
+        <h3>No classifications yet</h3>
+        <p>Upload your first waste photo and the AI model will sort it for you.</p>
+        <a href="{{ url_for('classify') }}" class="btn btn-primary">Classify waste</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    EcoCharts.donut('dashboardDonut', {{ classes | tojson }}, {{ counts.values() | list | tojson }}, {{ class_colors.values() | list | tojson }});
+</script>
+{% endblock %}

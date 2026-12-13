@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Classify waste{% endblock %}
+{% block page_title %}Classify Waste{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Upload a waste image</h1>
+        <p>The AI model will identify the material and show a confidence score.</p>
+    </div>
+    <a href="{{ url_for('history') }}" class="btn btn-outline">View history</a>
+</div>
+
+{% if model_meta['is_demo'] %}
+<div class="notice notice-warning">
+    <strong>Demo model in use.</strong> This model is trained on synthetic sample images, not on real photos. Results are for demonstration. Add real images to <code>dataset/raw/</code> and retrain for better accuracy.
+</div>
+{% else %}
+<div class="notice notice-success">
+    <strong>Trained model in use.</strong> Test accuracy {{ (model_meta['accuracy'] * 100) | round(1) }}% on {{ model_meta['samples'] }} images.
+</div>
+{% endif %}
+
+<div class="grid-2 classify-grid">
+    <section class="card">
+        <div class="card-head"><div><h2>Waste photo</h2><p>One item per photo gives the best result</p></div></div>
+        <form method="post" action="{{ url_for('classify') }}" enctype="multipart/form-data" id="uploadForm" class="form">
+            <label class="dropzone" id="dropzone" for="imageInput">
+                <input type="file" id="imageInput" name="image" accept="image/png,image/jpeg,image/jpg,image/gif,image/webp" hidden>
+                <div class="dropzone-inner" id="dropzoneInner">
+                    <span class="drop-icon">📤</span>
+                    <strong>Click to choose or drag an image here</strong>
+                    <span class="muted">PNG, JPG, JPEG, GIF or WEBP · maximum 5 MB</span>
+                </div>
+                <img id="imagePreview" class="upload-preview" alt="Selected waste image preview" hidden>
+            </label>
+            <div class="file-meta" id="fileMeta" hidden>
+                <span id="fileName"></span>
+                <button type="button" class="btn btn-ghost btn-sm" id="clearFile">Remove</button>
+            </div>
+            <p class="field-error" id="fileError" hidden></p>
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="classifyBtn">🔍 Classify image</button>
+        </form>
+    </section>
+
+    <aside class="card">
+        <div class="card-head"><div><h2>Photo tips</h2><p>Get a better prediction</p></div></div>
+        <ul class="tip-list">
+            <li><span>💡</span><div><strong>Good lighting</strong><p>Take the photo in daylight or bright indoor light.</p></div></li>
+            <li><span>📐</span><div><strong>One object</strong><p>Keep a single waste item in the centre of the frame.</p></div></li>
+            <li><span>🧽</span><div><strong>Clean item</strong><p>Rinse bottles and cans so labels and food do not confuse the model.</p></div></li>
+            <li><span>🎨</span><div><strong>Plain background</strong><p>A simple surface helps the classifier focus on the material.</p></div></li>
+        </ul>
+        <div class="info-strip">
+            <strong>What can be classified?</strong>
+            <div class="chip-row">
+                {% for label in classes %}
+                <span class="chip" style="--chip-color: {{ class_colors[label] }}">{{ class_icons[label] }} {{ label | capitalize }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}

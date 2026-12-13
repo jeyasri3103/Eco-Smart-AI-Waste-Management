@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>System overview</h1>
+        <p>Manage users and monitor all waste classifications.</p>
+    </div>
+    <span class="badge badge-admin">🛡️ Administrator</span>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <span class="stat-icon green">👥</span>
+        <div><span class="stat-label">Registered users</span><strong class="stat-value">{{ user_total }}</strong></div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon blue">📷</span>
+        <div><span class="stat-label">Total classifications</span><strong class="stat-value">{{ predictions_total }}</strong></div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon amber">🎯</span>
+        <div><span class="stat-label">Average confidence</span><strong class="stat-value">{{ avg_confidence }}%</strong></div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon teal">🧪</span>
+        <div><span class="stat-label">Demo-model scans</span><strong class="stat-value">{{ demo_total }}</strong></div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <div class="card-head"><div><h2>All classifications by category</h2><p>System-wide waste mix</p></div></div>
+        <div class="chart-wrap"><canvas id="adminBars" class="chart-canvas"></canvas></div>
+    </section>
+    <section class="card">
+        <div class="card-head"><div><h2>Model status</h2><p>Current classifier information</p></div></div>
+        <ul class="info-list">
+            <li><span>Mode</span><strong>{% if model_meta['is_demo'] %}Demo (synthetic training data){% else %}Trained on real images{% endif %}</strong></li>
+            <li><span>Test accuracy</span><strong>{{ (model_meta['accuracy'] * 100) | round(1) if model_meta['accuracy'] is not none else '—' }}%</strong></li>
+            <li><span>Training samples</span><strong>{{ model_meta['samples'] or '—' }}</strong></li>
+            <li><span>Trained at</span><strong>{{ model_meta['trained_at'] | pretty_date if model_meta['trained_at'] else '—' }}</strong></li>
+            <li><span>Classes</span><strong>{{ classes | join(', ') }}</strong></li>
+        </ul>
+        <div class="notice notice-info small">To train on real photos, add images to <code>dataset/raw/&lt;class&gt;/</code> and run <code>python models/waste_classifier.py --train</code>.</div>
+    </section>
+</div>
+
+<section class="card">
+    <div class="card-head"><div><h2>Registered users</h2><p>Accounts and their activity</p></div></div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Uploads</th><th>Avg confidence</th><th>Joined</th></tr></thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td><div class="user-cell"><span class="avatar small">{{ user['name'][0] | upper }}</span><strong>{{ user['name'] }}</strong></div></td>
+                    <td class="muted">{{ user['email'] }}</td>
+                    <td>{% if user['is_admin'] %}<span class="badge badge-admin">Admin</span>{% else %}<span class="badge badge-soft">Users</span>{% endif %}</td>
+                    <td>{{ user['uploads'] }}</td>
+                    <td>{{ user['avg_confidence'] }}%</td>
+                    <td class="muted">{{ user['created_at'] | pretty_date }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-head"><div><h2>Latest classifications</h2><p>Newest uploads from all users</p></div></div>
+    {% if recent %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Image</th><th>User</th><th>Category</th><th>Confidence</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for item in recent %}
+                <tr>
+                    <td><img src="{{ url_for('uploaded_file', filename=item['image_filename']) }}" alt="Waste image" class="thumb"></td>
+                    <td><strong>{{ item['user_name'] }}</strong><br><small class="muted">{{ item['user_email'] }}</small></td>
+                    <td><span class="badge" style="background: {{ class_colors[item['predicted_class']] }}">{{ class_icons[item['predicted_class']] }} {{ item['predicted_class'] | capitalize }}</span></td>
+                    <td>{{ item['confidence'] }}%</td>
+                    <td class="muted">{{ item['created_at'] | pretty_date }}</td>
+                    <td>
+                        <div class="row-actions">
+                            <a href="{{ url_for('result', prediction_id=item['id']) }}" class="btn btn-ghost btn-sm">View</a>
+                            <form method="post" action="{{ url_for('delete_prediction', prediction_id=item['id']) }}" onsubmit="return confirm('Delete this classification record?');">
+                                <input type="hidden" name="next" value="admin">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><span>📭</span><h3>No classifications yet</h3><p>Uploads from all users will appear here.</p></div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    EcoCharts.bars('adminBars', {{ classes | tojson }}, {{ counts.values() | list | tojson }}, {{ class_colors.values() | list | tojson }});
+</script>
+{% endblock %}

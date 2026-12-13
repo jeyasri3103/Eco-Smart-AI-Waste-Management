@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Classification result{% endblock %}
+{% block page_title %}Classification Result{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Classification result</h1>
+        <p>Scan finished for <strong>{{ prediction['original_name'] or 'your image' }}</strong> on {{ prediction['created_at'] | pretty_date }}.</p>
+    </div>
+    <div class="head-actions">
+        <a href="{{ url_for('classify') }}" class="btn btn-primary">＋ Classify another</a>
+        <a href="{{ url_for('history') }}" class="btn btn-outline">History</a>
+    </div>
+</div>
+
+<div class="grid-2 result-grid">
+    <section class="card result-card">
+        <div class="result-image-wrap">
+            <img src="{{ url_for('uploaded_file', filename=prediction['image_filename']) }}" alt="Uploaded waste image" class="result-image">
+        </div>
+        <div class="result-summary">
+            <span class="badge badge-lg" style="background: {{ class_colors[prediction['predicted_class']] }}">
+                {{ class_icons[prediction['predicted_class']] }} {{ prediction['predicted_class'] | capitalize }}
+            </span>
+            {% if prediction['is_demo'] %}<span class="badge badge-soft">Demo model</span>{% endif %}
+            <div class="confidence-block">
+                <strong>{{ prediction['confidence'] }}%</strong>
+                <span>confidence score</span>
+            </div>
+            <p class="muted">The model compared this image with learned colour and texture patterns from all five waste categories.</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head"><div><h2>Probability by category</h2><p>How sure the model is for each class</p></div></div>
+        <div class="score-list">
+            {% for label, score in ordered_scores %}
+            <div class="score-row">
+                <div class="score-top">
+                    <span>{{ class_icons.get(label, '♻️') }} {{ label | capitalize }}</span>
+                    <strong>{{ score }}%</strong>
+                </div>
+                <div class="progress">
+                    <span class="progress-bar" style="width: {{ score }}%; background: {{ class_colors.get(label, '#4caf50') }}"></span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="notice notice-info small">
+            A confidence score shows how strongly the model favours a category. It is not a guarantee. Dispose of hazardous or unknown items safely.
+        </div>
+    </section>
+</div>
+
+<section class="card suggestion-card">
+    <div class="suggestion-head">
+        <span class="suggestion-icon">{{ class_icons[prediction['predicted_class']] }}</span>
+        <div>
+            <h2>Eco-friendly disposal suggestion</h2>
+            <p>{{ suggestion.get('summary', '') }}</p>
+        </div>
+        <span class="bin-badge">🗑️ {{ suggestion.get('bin', 'General waste') }}</span>
+    </div>
+
+    <div class="suggestion-grid">
+        <div>
+            <h3>How to dispose of it</h3>
+            <ul class="tips">
+                {% for tip in suggestion.get('tips', []) %}
+                <li>✓ {{ tip }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="impact-box">
+            <h3>🌱 Environmental impact</h3>
+            <p>{{ suggestion.get('impact', '') }}</p>
+            <div class="suggestion-actions">
+                <a href="{{ url_for('classify') }}" class="btn btn-primary">Scan another item</a>
+                <a href="{{ url_for('analytics') }}" class="btn btn-outline">See analytics</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

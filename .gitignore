@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+instance/
+*.zip
+database/*.db
+database/*.sqlite3
+uploads/*.jpg
+uploads/*.jpeg
+uploads/*.png
+uploads/*.webp
+dataset/processed/demo_train/
+!uploads/.gitkeep
+!database/.gitkeep
+.DS_Store
+.env
