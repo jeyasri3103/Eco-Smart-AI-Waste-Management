@@ -2,21 +2,32 @@
 import os
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+IS_VERCEL = os.environ.get("VERCEL") == "1"
+RUNTIME_DIR = (
+    os.path.join(os.environ.get("TMPDIR", "/tmp"), "eco_smart_ai")
+    if IS_VERCEL
+    else BASE_DIR
+)
 
 
 class Config:
     """Application settings. Override SECRET_KEY with an environment variable in production."""
 
-    SECRET_KEY = os.environ.get("SECRET_KEY", "eco-smart-ai-college-project-secret-key")
+    SECRET_KEY = os.environ.get("SECRET_KEY")
+    if not SECRET_KEY:
+        if IS_VERCEL:
+            raise RuntimeError("Set the SECRET_KEY environment variable in Vercel.")
+        SECRET_KEY = "eco-smart-ai-college-project-secret-key"
 
-    DATABASE_DIR = os.path.join(BASE_DIR, "database")
+    DATABASE_DIR = os.path.join(RUNTIME_DIR, "database")
     DATABASE = os.path.join(DATABASE_DIR, "eco_smart.db")
 
-    UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
+    UPLOAD_FOLDER = os.path.join(RUNTIME_DIR, "uploads")
     MODEL_DIR = os.path.join(BASE_DIR, "models")
     MODEL_PATH = os.path.join(MODEL_DIR, "waste_model.joblib")
     DATASET_DIR = os.path.join(BASE_DIR, "dataset")
-    DEMO_DATASET_DIR = os.path.join(DATASET_DIR, "processed", "demo_train")
+    DEMO_DATASET_DIR = os.path.join(RUNTIME_DIR, "dataset", "processed", "demo_train")
+    SEED_DEMO_DATA = not IS_VERCEL
 
     # Upload limits and validation
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB

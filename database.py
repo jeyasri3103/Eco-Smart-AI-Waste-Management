@@ -64,7 +64,8 @@ def init_db(app):
         db = get_db()
         db.executescript(SCHEMA)
         db.commit()
-        seed_demo_data(app)
+        if app.config.get("SEED_DEMO_DATA", True):
+            seed_demo_data(app)
 
 
 def seed_demo_data(app):
