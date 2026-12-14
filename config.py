@@ -3,9 +3,10 @@ import os
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 IS_VERCEL = os.environ.get("VERCEL") == "1"
+IS_RENDER = os.environ.get("RENDER") == "true"
 RUNTIME_DIR = (
     os.path.join(os.environ.get("TMPDIR", "/tmp"), "eco_smart_ai")
-    if IS_VERCEL
+    if IS_VERCEL or IS_RENDER
     else BASE_DIR
 )
 
@@ -15,8 +16,8 @@ class Config:
 
     SECRET_KEY = os.environ.get("SECRET_KEY")
     if not SECRET_KEY:
-        if IS_VERCEL:
-            raise RuntimeError("Set the SECRET_KEY environment variable in Vercel.")
+        if IS_VERCEL or IS_RENDER:
+            raise RuntimeError("Set the SECRET_KEY environment variable in the hosting platform.")
         SECRET_KEY = "eco-smart-ai-college-project-secret-key"
 
     DATABASE_DIR = os.path.join(RUNTIME_DIR, "database")
@@ -27,7 +28,7 @@ class Config:
     MODEL_PATH = os.path.join(MODEL_DIR, "waste_model.joblib")
     DATASET_DIR = os.path.join(BASE_DIR, "dataset")
     DEMO_DATASET_DIR = os.path.join(RUNTIME_DIR, "dataset", "processed", "demo_train")
-    SEED_DEMO_DATA = not IS_VERCEL
+    SEED_DEMO_DATA = not (IS_VERCEL or IS_RENDER)
 
     # Upload limits and validation
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB

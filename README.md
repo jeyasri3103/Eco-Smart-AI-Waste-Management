@@ -108,11 +108,13 @@ The first start does all setup automatically:
 
 To use a different port: `PORT=8080 python app.py` (Linux/macOS) or `set PORT=8080 && python app.py` (Windows).
 
-## Deploying on Vercel
+## Deploying on Render
 
-Vercel detects the Flask application in `app.py` and installs dependencies from `requirements.txt`. Import this repository in Vercel and set a strong `SECRET_KEY` environment variable before deploying.
+Create a new Blueprint in Render from this repository. The root `render.yaml` sets up the Flask web service, installs `requirements.txt`, runs `gunicorn app:app`, and generates a `SECRET_KEY`.
 
-The Vercel deployment uses temporary storage for SQLite and uploaded images. Accounts, scans, and uploads may disappear when a function instance restarts, so use it only as a demo until persistent database and file storage are configured. Demo accounts and sample history are not seeded on Vercel.
+Render's free service uses temporary storage for SQLite and uploaded images. Accounts, scans, and uploads may disappear after a restart or redeploy. Demo accounts and sample history are not seeded on Render.
+
+Vercel can also detect the Flask application in `app.py`; set a strong `SECRET_KEY` environment variable in Vercel before deploying. Its SQLite database and uploaded images also use temporary storage.
 
 ---
 
